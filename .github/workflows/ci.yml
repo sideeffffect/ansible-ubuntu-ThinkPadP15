@@ -63,3 +63,12 @@ jobs:
           grep -q 'min_ttl_ms - - - - 1000' /etc/tmpfiles.d/mglru-min-ttl.conf
           if [ -e /sys/kernel/mm/lru_gen/min_ttl_ms ]; then test "$(cat /sys/kernel/mm/lru_gen/min_ttl_ms)" = 1000; fi
           journalctl -u earlyoom -n 5 --no-pager
+
+      - name: Verify hardware and locale setup
+        run: |
+          systemctl is-enabled thinkfan nvidia-suspend nvidia-hibernate nvidia-resume
+          grep -q 'fan_control=1' /etc/modprobe.d/thinkpad_acpi.conf
+          test "$(sysctl -n fs.inotify.max_user_instances)" = 8192
+          locale -a | grep -qx cs_CZ.utf8
+          grep -qx 'LC_TIME="cs_CZ.UTF-8"' /etc/default/locale
+          sudo grep -q '^juggler ' /sys/kernel/security/apparmor/profiles
