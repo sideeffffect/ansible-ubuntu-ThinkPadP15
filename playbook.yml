@@ -394,6 +394,20 @@
         - systemd-oomd.socket
         - systemd-oomd.service
 
+    - name: GNOME -- environment.d -- directory
+      file:
+        path: ~/.config/environment.d
+        state: directory
+
+    - name: GNOME -- mutter -- non-realtime KMS thread
+      copy:
+        dest: ~/.config/environment.d/90-mutter-kms-thread.conf
+        content: |
+          # The realtime KMS thread has RLIMIT_RTTIME 200 ms. When it runs over (e.g. a slow
+          # NVIDIA commit), the kernel silently SIGKILLs gnome-shell and the Wayland session dies.
+          # Takes effect at next login.
+          MUTTER_DEBUG_KMS_THREAD_TYPE=user
+
     - name: Download AnotherCountrySunset wallpaper
       get_url:
         url: http://ftp.gnome.org/pub/GNOME/teams/art.gnome.org/backgrounds/NATURE-AnotherCountrySunset_1920x1200.jpg
