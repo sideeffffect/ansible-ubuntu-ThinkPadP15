@@ -51,6 +51,21 @@ jobs:
           systemctl is-active systemd-oomd
           mkdir -p ~/Pictures
 
+      - name: Work around the stale Zoom apt mirror cache
+        run: |
+          # The mirror's CDN can serve an old Packages.gz next to a new InRelease, so `apt update` fails.
+          # The uncompressed Packages file is correct: check it and put it where apt looks first.
+          base=https://mirror.mwt.me/zoom/deb/dists/any
+          list=/var/lib/apt/lists/mirror.mwt.me_zoom_deb_dists_any
+          curl -fsSL "$base/InRelease" -o InRelease
+          curl -fsSL "$base/main/binary-amd64/Packages" -o Packages
+          grep -q "$(sha256sum Packages | cut -d' ' -f1).* main/binary-amd64/Packages$" InRelease
+          sudo install -m 644 InRelease "${list}_InRelease"
+          sudo install -m 644 Packages "${list}_main_binary-amd64_Packages"
+          rm InRelease Packages
+          # Keep these files until the playbook adds the repo.
+          echo 'APT::Get::List-Cleanup "false";' | sudo tee /etc/apt/apt.conf.d/99-ci-keep-lists
+
       - name: Apply playbook
         run: dbus-run-session -- ./run.sh
 
