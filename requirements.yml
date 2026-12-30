@@ -1,4 +1,6 @@
 #- alzadude.firefox
-- zerotao.packages
+# From GitHub, not Galaxy: galaxy.ansible.com returned 503 and broke CI.
+- src: https://github.com/zerotao/ansible-packages
+  version: master
+  name: zerotao.packages
 #- jpnewman.json
-
